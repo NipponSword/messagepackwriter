@@ -1,0 +1,53 @@
+/**
+ * @file
+ * @brief MessagePackWriter satellite
+ *
+ * @copyright Copyright (c) 2025 DESY and the Constellation authors.
+ * This software is distributed under the terms of the EUPL-1.2 License, copied verbatim in the file "LICENSE.md".
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+#pragma once
+
+#include <cstddef>
+#include <filesystem>
+#include <fstream>
+#include <string_view>
+#include <vector>
+
+#include <msgpack/sbuffer.hpp>
+
+#include "constellation/core/config/Configuration.hpp"
+#include "constellation/core/config/value_types.hpp"
+#include "constellation/core/message/CDTP2Message.hpp"
+#include "constellation/core/protocol/CSCP_definitions.hpp"
+#include "constellation/satellite/ReceiverSatellite.hpp"
+
+class MessagePackWriterSatellite final : public constellation::satellite::ReceiverSatellite {
+public:
+    MessagePackWriterSatellite(std::string_view type, std::string_view name);
+
+    void initializing(constellation::config::Configuration& config) final;
+    void starting(std::string_view run_identifier) final;
+    void stopping() final;
+    void failure(constellation::protocol::CSCP::State previous_state, std::string_view reason) final;
+
+protected:
+    void receive_bor(std::string_view sender,
+                     const constellation::config::Dictionary& user_tags,
+                     const constellation::config::Dictionary& config) final;
+    void receive_data(std::string_view sender, const constellation::message::CDTP2Message::DataRecord& datat_record) final;
+    void receive_eor(std::string_view sender,
+                     const constellation::config::Dictionary& user_tags,
+                     const constellation::config::Dictionary& run_metadata) final;
+
+private:
+    void write(msgpack::sbuffer& sbuf);
+
+private:
+    std::filesystem::path base_path_;
+    std::ofstream file_;
+    std::vector<char> buffer_;
+    std::size_t buffer_size_;
+    std::size_t buffer_written_;
+};
