@@ -46,6 +46,7 @@ private:
 
 private:
     std::filesystem::path base_path_;
+    std::string file_name_pattern_;
     std::ofstream file_;
     std::vector<char> buffer_;
     std::size_t buffer_size_;

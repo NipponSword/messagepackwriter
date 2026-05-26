@@ -10,6 +10,7 @@
 #include "MessagePackWriterSatellite.hpp"
 
 #include <cstddef>
+#include <format>
 #include <ios>
 #include <string>
 #include <string_view>
@@ -19,6 +20,7 @@
 
 #include "constellation/core/config/Configuration.hpp"
 #include "constellation/core/config/value_types.hpp"
+#include "constellation/core/log/log.hpp"
 #include "constellation/core/message/CDTP2Message.hpp"
 #include "constellation/core/protocol/CSCP_definitions.hpp"
 #include "constellation/core/utils/std_future.hpp"
@@ -40,6 +42,17 @@ void MessagePackWriterSatellite::initializing(Configuration& config) {
     // Get output directory
     base_path_ = config.getPath("output_directory");
     validate_output_directory(base_path_);
+    // Configure file name pattern
+    try {
+        file_name_pattern_ = config.get<std::string>("file_name_pattern", "data_{}.raw");
+        // Attempt to format with a dummy run number to see that it is working
+        const auto formatted = std::vformat(file_name_pattern_, std::make_format_args("dummy"));
+        LOG(DEBUG) << "Successfully tested format, files will be named like " << formatted;
+    } catch(const std::format_error&) {
+        throw InvalidValueError(config,
+                                "file_name_pattern",
+                                "Formatting file name pattern with run identifier failed, one placeholder required");
+    }
     // Resize file buffer
     buffer_size_ = config.get<std::size_t>("buffer_size", 128) * 1024;
     buffer_.resize(buffer_size_);
@@ -47,7 +60,7 @@ void MessagePackWriterSatellite::initializing(Configuration& config) {
 
 void MessagePackWriterSatellite::starting(std::string_view run_identifier) {
     // Open target file
-    file_ = create_output_file(base_path_, "data_" + std::string(run_identifier), "raw", true);
+    file_ = create_output_file(base_path_, std::vformat(file_name_pattern_, std::make_format_args(run_identifier)));
     // Use custom file buffer
     file_.rdbuf()->pubsetbuf(buffer_.data(), static_cast<std::streamsize>(buffer_.size()));
     buffer_written_ = 0;

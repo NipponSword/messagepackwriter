@@ -136,4 +136,5 @@ meson install -C build
 | Parameter | Type | Description | Default Value |
 | --------- | ---- | ----------- | ------------- |
 | `output_directory` | String | Base path to which to write output files to | - |
+| `file_name_pattern` | String | Pattern for the output filename. The placeholder `{}` will be replaced with the current run identifier. | `data_{}.raw` |
 | `buffer_size` | Unsigned Integer | Size of file buffer before flushing takes place in KiB | `128` |
