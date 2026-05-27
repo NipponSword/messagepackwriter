@@ -34,7 +34,7 @@ using namespace constellation::satellite;
 using namespace constellation::utils;
 
 MessagePackWriterSatellite::MessagePackWriterSatellite(std::string_view type, std::string_view name)
-    : ReceiverSatellite(type, name), buffer_size_(), buffer_written_() {
+    : ReceiverSatellite(type, name), packer_(sbuf_) {
     support_reconfigure();
 }
 
@@ -83,64 +83,56 @@ void MessagePackWriterSatellite::failure(State /*previous_state*/, std::string_v
 void MessagePackWriterSatellite::receive_bor(std::string_view sender,
                                              const Dictionary& user_tags,
                                              const Dictionary& config) {
-    msgpack::sbuffer sbuf {};
-    msgpack::packer<msgpack::sbuffer> packer {sbuf};
-
     // Array with length 3: name, type, payload
-    packer.pack_array(3);
-    packer.pack(sender);
-    packer.pack(std::to_underlying(CDTP2Message::Type::BOR));
+    packer_.pack_array(3);
+    packer_.pack(sender);
+    packer_.pack(std::to_underlying(CDTP2Message::Type::BOR));
     // Payload: array with length 2: user tags and config
-    packer.pack_array(2);
-    packer.pack(user_tags);
-    packer.pack(config);
+    packer_.pack_array(2);
+    packer_.pack(user_tags);
+    packer_.pack(config);
 
-    write(sbuf);
+    write();
 }
 
 void MessagePackWriterSatellite::receive_data(std::string_view sender, const CDTP2Message::DataRecord& datat_record) {
-    msgpack::sbuffer sbuf {};
-    msgpack::packer<msgpack::sbuffer> packer {sbuf};
-
     // Array with length 3: name, type, payload
-    packer.pack_array(3);
-    packer.pack(sender);
-    packer.pack(std::to_underlying(CDTP2Message::Type::DATA));
+    packer_.pack_array(3);
+    packer_.pack(sender);
+    packer_.pack(std::to_underlying(CDTP2Message::Type::DATA));
     // Payload: data record
-    packer.pack(datat_record);
+    packer_.pack(datat_record);
 
-    write(sbuf);
+    write();
 }
 
 void MessagePackWriterSatellite::receive_eor(std::string_view sender,
                                              const Dictionary& user_tags,
                                              const Dictionary& run_metadata) {
-    msgpack::sbuffer sbuf {};
-    msgpack::packer<msgpack::sbuffer> packer {sbuf};
-
     // Array with length 3: name, type, payload
-    packer.pack_array(3);
-    packer.pack(sender);
-    packer.pack(std::to_underlying(CDTP2Message::Type::EOR));
+    packer_.pack_array(3);
+    packer_.pack(sender);
+    packer_.pack(std::to_underlying(CDTP2Message::Type::EOR));
     // Payload: array with length 2: user tags and run metadata
-    packer.pack_array(2);
-    packer.pack(user_tags);
-    packer.pack(run_metadata);
+    packer_.pack_array(2);
+    packer_.pack(user_tags);
+    packer_.pack(run_metadata);
 
-    write(sbuf);
+    write();
 }
 
-void MessagePackWriterSatellite::write(msgpack::sbuffer& sbuf) {
+void MessagePackWriterSatellite::write() {
     // Check if writing would result in a force flush and flush beforehand
-    if(buffer_written_ + sbuf.size() >= buffer_size_) {
+    if(buffer_written_ + sbuf_.size() >= buffer_size_) {
         file_.flush();
         buffer_written_ = 0;
     }
 
-    file_.write(sbuf.data(), static_cast<std::streamsize>(sbuf.size()));
-    buffer_written_ += sbuf.size();
+    file_.write(sbuf_.data(), static_cast<std::streamsize>(sbuf_.size()));
+    buffer_written_ += sbuf_.size();
+    sbuf_.clear();
 
-    if(!file_.good()) {
+    if(!file_.good()) [[unlikely]] {
         throw SatelliteError("Error writing to file");
     }
 }

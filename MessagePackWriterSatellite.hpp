@@ -15,7 +15,8 @@
 #include <string_view>
 #include <vector>
 
-#include <msgpack/sbuffer.hpp>
+#include <msgpack/pack_decl.hpp>
+#include <msgpack/sbuffer_decl.hpp>
 
 #include "constellation/core/config/Configuration.hpp"
 #include "constellation/core/config/value_types.hpp"
@@ -42,13 +43,15 @@ protected:
                      const constellation::config::Dictionary& run_metadata) final;
 
 private:
-    void write(msgpack::sbuffer& sbuf);
+    void write();
 
 private:
     std::filesystem::path base_path_;
     std::string file_name_pattern_;
     std::ofstream file_;
+    msgpack::sbuffer sbuf_;
+    msgpack::packer<msgpack::sbuffer> packer_;
     std::vector<char> buffer_;
-    std::size_t buffer_size_;
-    std::size_t buffer_written_;
+    std::size_t buffer_size_ {};
+    std::size_t buffer_written_ {};
 };
