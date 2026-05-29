@@ -9,7 +9,6 @@
 
 #pragma once
 
-#include <cstddef>
 #include <filesystem>
 #include <fstream>
 #include <string_view>
@@ -52,6 +51,4 @@ private:
     msgpack::sbuffer sbuf_;
     msgpack::packer<msgpack::sbuffer> packer_;
     std::vector<char> buffer_;
-    std::size_t buffer_size_ {};
-    std::size_t buffer_written_ {};
 };

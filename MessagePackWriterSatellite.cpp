@@ -54,8 +54,8 @@ void MessagePackWriterSatellite::initializing(Configuration& config) {
                                 "Formatting file name pattern with run identifier failed, one placeholder required");
     }
     // Resize file buffer
-    buffer_size_ = config.get<std::size_t>("buffer_size", 128) * 1024;
-    buffer_.resize(buffer_size_);
+    const auto buffer_size = config.get<std::size_t>("buffer_size", 128) * 1024;
+    buffer_.resize(buffer_size);
 }
 
 void MessagePackWriterSatellite::starting(std::string_view run_identifier) {
@@ -63,7 +63,6 @@ void MessagePackWriterSatellite::starting(std::string_view run_identifier) {
     file_ = create_output_file(base_path_, std::vformat(file_name_pattern_, std::make_format_args(run_identifier)));
     // Use custom file buffer
     file_.rdbuf()->pubsetbuf(buffer_.data(), static_cast<std::streamsize>(buffer_.size()));
-    buffer_written_ = 0;
 }
 
 void MessagePackWriterSatellite::stopping() {
@@ -122,14 +121,8 @@ void MessagePackWriterSatellite::receive_eor(std::string_view sender,
 }
 
 void MessagePackWriterSatellite::write() {
-    // Check if writing would result in a force flush and flush beforehand
-    if(buffer_written_ + sbuf_.size() >= buffer_size_) {
-        file_.flush();
-        buffer_written_ = 0;
-    }
-
+    // Note: this might result in a force flush, but the msgpack unpacker can handle this
     file_.write(sbuf_.data(), static_cast<std::streamsize>(sbuf_.size()));
-    buffer_written_ += sbuf_.size();
     sbuf_.clear();
 
     if(!file_.good()) [[unlikely]] {
