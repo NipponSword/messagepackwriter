@@ -33,8 +33,10 @@ using namespace constellation::protocol::CSCP;
 using namespace constellation::satellite;
 using namespace constellation::utils;
 
-MessagePackWriterSatellite::MessagePackWriterSatellite(std::string_view type, std::string_view name)
-    : ReceiverSatellite(type, name), packer_(sbuf_) {
+MessagePackWriterSatellite::MessagePackWriterSatellite(std::string_view type,
+                                                       std::string_view name,
+                                                       std::string_view version)
+    : ReceiverSatellite(type, name, version), packer_(sbuf_) {
     support_reconfigure();
 }
 

@@ -25,7 +25,7 @@
 
 class MessagePackWriterSatellite final : public constellation::satellite::ReceiverSatellite {
 public:
-    MessagePackWriterSatellite(std::string_view type, std::string_view name);
+    MessagePackWriterSatellite(std::string_view type, std::string_view name, std::string_view version);
 
     void initializing(constellation::config::Configuration& config) final;
     void starting(std::string_view run_identifier) final;
