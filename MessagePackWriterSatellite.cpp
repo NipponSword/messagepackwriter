@@ -60,6 +60,14 @@ void MessagePackWriterSatellite::initializing(Configuration& config) {
     buffer_.resize(buffer_size);
 }
 
+void MessagePackWriterSatellite::reconfiguring(const constellation::config::Configuration& partial_config) {
+    // Reconfiguring of the output directory
+    if(partial_config.has("output_directory")) {
+        base_path_ = partial_config.getPath("output_directory");
+        validate_output_directory(base_path_);
+    }
+}
+
 void MessagePackWriterSatellite::starting(std::string_view run_identifier) {
     // Open target file
     file_ = create_output_file(base_path_, std::vformat(file_name_pattern_, std::make_format_args(run_identifier)));

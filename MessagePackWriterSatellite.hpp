@@ -28,6 +28,7 @@ public:
     MessagePackWriterSatellite(std::string_view type, std::string_view name, std::string_view version);
 
     void initializing(constellation::config::Configuration& config) final;
+    void reconfiguring(const constellation::config::Configuration& partial_config) final;
     void starting(std::string_view run_identifier) final;
     void stopping() final;
     void failure(constellation::protocol::CSCP::State previous_state, std::string_view reason) final;
