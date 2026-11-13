@@ -2,10 +2,10 @@
 # SPDX-License-Identifier: CC0-1.0
 
 [wrap-file]
-directory = Constellation-v1.0.2
-source_url = https://gitlab.desy.de/constellation/constellation/-/releases/v1.0.2/downloads/Constellation-v1.0.2.tar.xz
-source_filename = Constellation-v1.0.2.tar.xz
-source_hash = adcb04c8faa1c973ae317dcb20ba3ee480a7495567f0c7e06aabce3447dbcc35
+directory = Constellation-v1.0.3
+source_url = https://gitlab.desy.de/constellation/constellation/-/releases/v1.0.3/downloads/Constellation-v1.0.3.tar.xz
+source_filename = Constellation-v1.0.3.tar.xz
+source_hash = 799edddae4835d28027ccb1cad5c9fa80ad8496d133c09a53be60fe59308202f
 
 [provide]
 dependency_names = ConstellationCore, ConstellationExec, ConstellationSatellite, ConstellationController, ConstellationListener, ConstellationGUI
